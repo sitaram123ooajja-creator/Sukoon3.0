@@ -1,0 +1,51 @@
+TEST REPORT — Good Listner Studio v25 (final QC pass, 2026-12-28)
+Environment: headless Chromium (Playwright) on Linux, software rendering (no GPU), synthetic images / 4 s test clip / generated audio.
+Everything under TESTED was actually executed in this session; numbers are from those runs. Single machine, single browser.
+
+=== 1. A/V SYNC (MediaRecorder export engine) ===
+Problem found earlier: video lagged audio by ~80-110 ms in the exported MP4.
+Cause: canvas.captureStream() frames reach the recorder later than the Web-Audio stream; nothing aligned them.
+Fix: the audio path that feeds the recorder now goes through a DelayNode ("A/V sync offset (ms)" field in the Smart tab, default 95 ms, 0-400).
+It is applied only to the MediaRecorder engine (the WebCodecs "Pro Clean" engine is left at 0 because it was not measurable here) and reset after export.
+Method: 12 s test, 5 colour cuts at 2,4,6,8,10 s + 5 beeps at the same times; cut time read from video frames (60 fps analysis), beep onset from the audio track.
+ - Before (offset 0):  video-minus-audio = 104, 121, 88, 88, 88 ms  -> mean 98 ms, sd 13
+ - After  (offset 95): video-minus-audio = -7, 43, -7, -7, -24 ms  -> mean -1 ms, sd 23 (one frame = 33 ms)
+ - Repeat on the final ZIP build (offset 95): -22, -5, -5, 11, 11 ms -> mean -2 ms, sd 12
+CAVEAT: measured on this headless setup only. Other browsers/devices can have a different offset -> use the field to adjust. Not measured: Pro Clean engine, Safari/Firefox, phones.
+Side effect: audio now starts ~95 ms later in the file and the recorder waits that long after the audio ends (so the tail is not cut).
+
+=== 2. PREVIEW vs EXPORT FRAMES ===
+Content: Smart-Timeline visuals + captions + GSAP Floating Hearts + GSAP Elastic Pop text + bounce sticker, 1080x1920, 16 s.
+Render rate in this environment: 20-25 fps (software), so the encoder repeated frames.
+Runs: 99 and 122 canvas snapshots (taken inside frame() during the real export) matched against decoded MP4 frames:
+ - Structural match: correlation median 0.98 (min 0.88); mean absolute pixel error median ~7 / 255 (H.264 compression + resampling). Frames are NOT bit-identical (lossy codec) and I do not claim they are.
+ - Timing: matching MP4 frame time minus media time: median +16..+39 ms (p10 -65..-6 ms, p90 +55..+89 ms) across two runs, i.e. within about 1-3 frames at 30 fps.
+ - Paused preview vs canvas during export at the same media time (earlier run, simple downscale): mean abs diff median 1.0, max 3.6 /255 (small differences from wall-clock layers such as grain/particles).
+Not tested: frame-exactness of the WebCodecs engine, exports on real GPUs, 60 fps.
+
+=== 3. SMART VISUAL TIMELINE (19 + 3 automated checks, all PASS) ===
+Folder import via the real input; manifest errors (missing asset, ambiguous duplicate filename, reversed/negative times); unsupported + unlisted files; CSV manifest; no-manifest staging (no guessing) and explicit auto-distribute; 1080x1920 canvas;
+determinism after seek/play; global and per-visual ON/OFF restore identical frames; spec example (5 s slow zoom 1.00/0% -> 1.03/100% @0.5 s -> 1.12 @5 s); 13 presets finite; beyond-audio warning + explicit trim;
+drag / resize / ruler scrub / frame step; MP4 clip layer follows the audio clock; safe-area overlay; reload restores from IndexedDB; project save -> wipe -> load restores visuals (timing, fit, fx, keyframes), stickers and captions.
+
+=== 4. OLD FEATURES (v23/v24) — re-run on the final folder ===
+PASS: 195 caption templates render (0 bad) • no horizontal scroll on main/thumbnail/intro tabs • offline mode (service worker, cache gl-v25b, 164 stickers cached, page works offline) •
+project save/load incl. uploaded stickers and old project format • GSAP: 16 library effects change the canvas in video and audio modes, determinism/speed/duration, bounce rows • sticker keyframes/inspectors •
+caption audio options (profiles, Urdu, reference-lyrics checkbox, uncertain-words panel, JSON import) present and working •
+polish guard (spelling variant accepted, different word rejected, Latin + Devanagari) • DSP tests on synthetic voice: onset error 55 -> 6 ms (clean), 16-21 ms with music, rap 13 ms, quiet 7 ms •
+full export with intro + hook + outro (default settings) completes: 1080x1920 H.264, 21 s.
+Also: the app loads and Smart Timeline + stickers work with vendor/ (GSAP) blocked, no errors (GSAP effect cards unusable in that case).
+
+=== 5. GITHUB PAGES (simulated) ===
+The ZIP content was served from a sub-path (http://localhost/GoodlistnerStudio2.0/), like https://user.github.io/GoodlistnerStudio2.0/:
+ - 118 requests, 0 HTTP errors, 0 failed requests, 0 console/page errors after visiting all 16 tabs and every sticker category.
+ - Service worker registered with the sub-path scope; 244 files precached; offline reload works; 30 sticker images render offline.
+ - sw.js file list: all 244 listed files exist in the ZIP. static.yml parses as valid YAML.
+NOT TESTED: GitHub's real build/deploy (workflow cannot run here), HTTPS-only APIs on a real domain, the uploaded repo's flat layout (it is broken: stickers/ and vendor/ folders missing there).
+
+=== 6. NOT TESTED / KNOWN LIMITS (be aware) ===
+- Real captions: Groq/Whisper transcription accuracy (Hindi/Hinglish/Urdu, singing, rap, chorus) — no network/real voices here; Demucs/faster-whisper local tool only syntax-checked.
+- Pro Clean (WebCodecs) export, AAC audio (headless export audio is Opus), Safari/Firefox/Edge, phones, GPU performance, 4K export, 60 fps.
+- Live folder picker (File System Access API); MOV only if the browser decodes it; animated GIF = first frame only; imported video audio is muted.
+- Hundreds of large (4K) files not stress-tested (decode is lazy, capped at 2400 px).
+- GSAP licence compliance: NOT verified/claimed — see docs/GSAP-LICENSE-NOTE.txt.

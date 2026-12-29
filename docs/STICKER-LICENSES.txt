@@ -1,0 +1,50 @@
+STICKER ASSET LICENCES - GOOD LISTNER STUDIO (v22)
+=================================================
+
+1) ORIGINAL CHARACTER STICKERS  (folder: stickers/svg/, 35 files)
+   Teddy: teddy-classic, teddy-heart, teddy-cry, teddy-couple, teddy-laugh, teddy-sleep, teddy-party
+   Pets: cat-orange, cat-cry, cat-love, cat-sleep, puppy-golden, puppy-sad, bunny-classic, bunny-heart, bunny-cry
+   Romance & flowers: couple-love, rose-red, sunflower, daisy-pink, heart-glossy, hearts-flying
+   Reactions: face-cry, face-laugh, face-love, face-wow, face-angry, face-sleep, face-wink, face-cool, face-shy
+   Festival: diya, gift-box, lantern, fireworks
+   Author: created for Good Listner Studio (original vector artwork written as SVG code; generator scripts are not shipped).
+   Licence: owned by Krishna Chourasiya / Good Listner Studio. No third-party artwork or characters were copied or traced.
+   Free for commercial use inside your own videos.
+   Full per-file list (path, category, licence, attribution, source): ASSET-MANIFEST.json / ASSET-MANIFEST.csv
+
+2) CODE-DRAWN VECTOR STICKERS (12) and COMBO STICKERS (7)
+   Drawn by code inside index.html (vecMake / comboMake). Original work. Combo stickers re-arrange the Fluent Emoji images below.
+
+3) 3D EMOJI STICKER PACK  (folder: stickers/, 129 .webp files)
+   Microsoft Fluent Emoji (3D style) - https://github.com/microsoft/fluentui-emoji
+   Copyright (c) Microsoft Corporation. Licensed under the MIT License (commercial use allowed, attribution/licence text must be kept).
+   Change made by us: only resized to 256x256 and converted PNG -> WebP.
+
+4) USER UPLOADS
+   Stickers you upload yourself stay on your own device (browser storage / project file). You are responsible for having the right to use them.
+
+5) NO Lottie, no external CDN, no paid API, no paid dependency is used. The site works fully offline after the first load.
+
+--- MIT LICENSE TEXT (Microsoft Fluent Emoji) ---
+    MIT License
+
+    Copyright (c) Microsoft Corporation.
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE
+

@@ -1,0 +1,10 @@
+AUDIO ENGINE NOTES (v24)
+Demucs evaluation: free (MIT) and the best open vocal separator, but weights are ~80MB+ and need
+PyTorch -> not practical in a static, offline browser site. Offered as optional local PC tool
+(tools/gl_local_vocal_tool.py, UNTESTED). Browser side uses stereo centre-vocal-focus (Mid/Side STFT mask).
+Limits: works only on stereo with centred vocal; centre-panned drums/bass remain; mono files are skipped
+(auto-detected). Not a substitute for Demucs.
+Noise: no aggressive denoise; profiles (speech/music/noisy/rap/quiet/vocal/auto) use gentle EQ + level gain only.
+Chunks: 20s with 1.5s overlap, words kept by midpoint in core window (no cut/duplicate words).
+Whisper prompt: lyrics/title are used ONLY if "reference lyrics" checkbox is ON (default OFF).
+Uncertain words: marked (⚠), never guessed. AI polish is reverted if phonetic similarity < 0.5.

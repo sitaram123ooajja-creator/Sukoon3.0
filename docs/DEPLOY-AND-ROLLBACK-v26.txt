@@ -1,0 +1,9 @@
+DEPLOY (GitHub Pages)
+1. Purane repo ka backup rakhein (ZIP download ya git tag v25).
+2. Is ZIP ka poora content repo me upload karein (UPLOAD-TO-GITHUB.txt jaisa). Settings -> Pages -> GitHub Actions / branch jaisa pehle tha.
+3. Pehli baar page hard-refresh (Ctrl+Shift+R). Service Worker cache ab gl-v26 hai, purana apne aap hat jayega.
+4. Groq key pehle ki tarah site ke box me (sirf aapke browser me). Pixazo ke liye separate ZIP (good-listner-pixazo-proxy) deploy karein aur Proxy URL Smart Timeline tab me daalein.
+ROLLBACK
+- Git: `git revert <v26 commit>` ya purani v25 ZIP wapas upload karein. Project files compatible hain (v26 ka extra 'pix' block v25 ignore karta hai).
+- Sirf Pixazo band karna ho: Proxy URL khaali chhod dein; Worker delete/secret delete (proxy README dekhein).
+- Sirf caption engine ke naye settings se dikkat ho: Accuracy=Standard, Processing=Fast, Groq limit me RPM 4 rakhein.

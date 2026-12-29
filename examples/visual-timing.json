@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "timebase": "seconds",
+  "assets": [
+    { "file": "scene-01.png", "start": 0, "end": 5, "enabled": true, "target": ["motionGraphics"], "fit": "contain",
+      "effects": { "enabled": true, "preset": "slow-zoom", "entrance": "fade-in", "exit": "fade-out" } },
+    { "file": "scene-02.mp4", "start": 5, "end": 12, "enabled": true, "target": ["motionGraphics", "keyframes"], "fit": "cover",
+      "effects": { "enabled": true, "preset": "gentle-pan", "entrance": "crossfade", "exit": "fade-out", "intensity": 1, "speed": 1 },
+      "keyframes": [
+        { "time": 0, "x": 0.5, "y": 0.5, "scale": 1.0, "rotation": 0, "opacity": 1, "ease": "ease-in-out" },
+        { "time": 7, "x": 0.5, "y": 0.5, "scale": 1.1, "rotation": 2, "opacity": 1 } ] },
+    { "file": "photos/scene-03.jpg", "duration": 4, "fit": "contain", "effects": { "preset": "ken-burns" } }
+  ]
+}

@@ -1,0 +1,24 @@
+GSAP — licence review (NOT legal advice; no compliance is claimed)
+Files shipped: vendor/gsap.min.js, CustomEase, CustomBounce, CustomWiggle (all 3.15.1, unmodified, original headers kept:
+"Subject to the terms at https://gsap.com/standard-license").
+
+What was checked (page fetched 2026-12-28, https://gsap.com/standard-license, effective 2025-04-30, last modified 2025-05-30):
+- "Standard No Charge" licence: free, commercial use covered, for use "on any website, web application, or digital interface". Not MIT, not open source; Webflow keeps ownership.
+- Prohibited without Webflow's written consent: using GSAP "in tools that allow users to build visual animations without code" that
+  encourage/assist a solution competing with Webflow's visual animation building (Competitive Product = software enabling users to create/edit/manage
+  animations through a visual interface or builder similar to Webflow). Also: reverse-engineering to build competing products; removing proprietary notices/branding.
+- Webflow may terminate or amend the licence. Redistribution/modification/sublicensing are not addressed on that page (not verified elsewhere).
+
+How this project uses GSAP:
+- A library of ~16 code-authored presets (floating hearts/flowers/sparkles, 6 text reveals, 6 transitions, bounce/elastic pop) and GSAP easings (gs: eases)
+  selectable in the sticker keyframe editor. Users change parameters (speed, timing, intensity, text, easing); they do not get a GSAP timeline builder.
+- The Smart Visual Timeline (v25), keyframe editor, lanes, motion presets are the project's own code and do NOT use GSAP.
+
+Open questions (cannot be resolved here):
+1. The app is a video editor with a visual keyframe/effect UI. Whether the GSAP-powered preset library + selectable GSAP easings inside it
+   counts as a "tool that lets users build visual animations without code" competing with Webflow is a judgement call for Webflow/a lawyer.
+   Webflow's own FAQ says to contact them if unsure: https://gsap.com/contact
+2. The repository is public on GitHub and ships the GSAP files; the licence page does not say whether redistribution this way is covered.
+3. The licence can change; this snapshot is from 2026-12-28.
+Safest options: (a) ask GSAP/Webflow in writing and keep the reply; (b) before a public/commercial launch, get legal advice;
+(c) if unsure, remove the GSAP effects library (the rest of the app does not depend on GSAP: stickers, captions, Smart Timeline, export).

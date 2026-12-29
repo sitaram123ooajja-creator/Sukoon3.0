@@ -1,0 +1,3 @@
+file,start,end,enabled,target,fit,effect
+01-opening-question.png,0,4.8,true,motionGraphics,contain,slow-zoom
+02-childhood-memory.jpg,4.8,10.5,true,motionGraphics|keyframes,cover,gentle-parallax

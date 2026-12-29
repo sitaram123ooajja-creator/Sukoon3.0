@@ -1,0 +1,37 @@
+GOOD LISTNER STUDIO v26 - CAPTION ENGINE: ROOT CAUSE REPORT
+============================================================
+Found by reading the v25 code (index.html, groq()/gen handler) and by Groq's published docs
+(console.groq.com/docs/speech-to-text and /rate-limits, read 2026-12-28).
+
+Groq numbers that matter (docs list them under "Free / Developer" without saying which tier applies - so they are configurable in the UI):
+ - whisper-large-v3 and whisper-large-v3-turbo: 10 requests/min, 100 requests/day, 1,800 audio-seconds/hour, 7,200 audio-seconds/day
+ - every request is billed at least 10 audio-seconds
+ - speed factor 189x (large-v3) / 216x (turbo)  => a 20 s chunk is transcribed in ~0.1 s
+ - retry-after header exists only on 429
+ - gpt-oss-120b (used for spelling polish): 10 requests/min, 8,000 tokens/min
+
+ROOT CAUSES of "Server busy" and the freeze (v25)
+ 1. No client-side pacing. Chunks were sent back-to-back. Because Whisper answers in ~0.1-1 s, a 3-minute poem (10+ chunks) exceeded 10 requests/min within seconds -> HTTP 429 -> "Server busy hai".
+ 2. Deep mode ("Kamzor aur chhute hisse dobara sunna", ON by default) added up to 30 re-listen calls + up to 16 gap calls, each billed >= 10 s. One run could use the whole 1,800 audio-seconds/hour quota; the next run then got 429 for the rest of the hour.
+ 3. Retry logic clamped retry-after to 65 s and retried 4 times. If the hourly audio quota was gone (retry-after of many minutes) the app waited ~5 minutes in total, then failed anyway.
+ 4. fetch() had no timeout and no AbortController. One stalled connection kept busy=true forever; the Generate button stayed disabled and every feature that checks busy (export, gallery, clear, update, lyric match) said "ruk jaiye". That is the "whole website is stuck".
+ 5. No Cancel button. A new file during a run kept billing the old run.
+ 6. On any Groq error the code silently downloaded and started the free browser Whisper model (hundreds of MB, runs on the main thread) - a second source of freezing.
+ 7. The Hindi context prompt + hint was cut at 240 characters; Devanagari can exceed Groq's 224-token prompt limit -> HTTP 400 -> an extra repeated request for EVERY chunk (doubling calls).
+ 8. A failed run lost every chunk already paid for; pressing the button again re-sent them all (duplicate cost).
+
+Smart Timeline: I found no code path in the Smart Timeline (v25) that calls Groq, triggers 'gen', or touches 'busy'. In an executed test with 6 Smart Timeline items loaded, the caption run made exactly the same 4 API calls as without them.
+So the Smart Timeline did not cause Server Busy; it coincided with longer/more frequent runs. The real causes are 1-8 above. (Honest note: I cannot see your real Groq account, so I cannot prove which of 1-3 hit you most often.)
+
+WHAT v26 CHANGED
+ - Sliding-window rate limiter (default 8 req/min, editable) for Groq whisper and for the polish step.
+ - Local audio-second ledger (last hour) and a confirmation before a run that would exceed your hourly limit.
+ - Per-request timeout (90 s), AbortController, a Cancel button, offline detection (waits for the browser 'online' event), retry with backoff+jitter only for 429/5xx/network, honouring retry-after; if Groq says wait > 150 s the run stops with a clear message instead of looping.
+ - Finished chunks are cached in memory (file+model+language+settings); pressing Auto Caption again resumes and never re-sends finished chunks. Failed runs never overwrite existing captions; if there were none, the partial result is shown and labelled.
+ - No silent download of the free engine any more; you are asked (it is still available from the Engine list).
+ - Prompt capped by script (180 chars Devanagari / 420 Latin); a 400 on prompt switches the prompt off for the rest of the run only once.
+ - Models: Fast = whisper-large-v3-turbo, Balanced = whisper-large-v3. If Groq reports a model as decommissioned/unavailable the other one is used (not both on the same audio). Translation (Hindi->English) always uses large-v3 (turbo does not translate).
+ - Language: Auto Detect reads the language Groq reports for the first speech chunk and pins it for the rest.
+ - Accuracy: every word of Whisper's segment text is checked against the word-timestamp list; words missing from the list are re-inserted with interpolated timing (flag est). Duplicate words from overlapping chunks are removed only when they overlap in time. In High Accuracy the loudness heuristics no longer DELETE words; they only flag them for review (only obvious "thanks for watching"-type hallucinations are removed). If a response has no word timestamps, words are spread over the segment instead of being lost.
+ - Word Sync "Precise Alignment" = extra energy-based refinement of word ends (NOT neural forced alignment; that needs a model download which I could not test).
+ - Caption Accuracy High = 20 s chunks with 1.5 s overlap + previous words passed as context + budgeted re-listen of weak parts (max 8 calls, <= 35% of audio, <= half of remaining hourly quota). Standard = 28 s chunks, no re-listen.

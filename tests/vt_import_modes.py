@@ -1,0 +1,16 @@
+from playwright.sync_api import sync_playwright
+def ok(n,c,x=''):print(('PASS ' if c else 'FAIL ')+n,x)
+with sync_playwright() as p:
+    b=p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']);g=b.new_page(viewport={'width':1300,'height':1000});errs=[];g.on('pageerror',lambda e:errs.append(str(e)))
+    g.on('dialog',lambda d:d.accept());g.route('https://fonts.googleapis.com/**',lambda r:r.abort())
+    g.goto('http://localhost:8125/');g.wait_for_timeout(1500);g.set_input_files('#file','vt/audio16.wav');g.wait_for_timeout(1000);g.evaluate("gotoTab('vt')")
+    g.set_input_files('#vtdir','vt/csvf');g.wait_for_timeout(1500);g.click('#vtgo');g.wait_for_timeout(1500)
+    r=g.evaluate("VT.items.map(i=>[i.name,i.t0,i.t1,i.en,i.tg.join('|'),i.fit,i.fx.pre,i.fx.en])");print(r)
+    ok('CSV manifest parsed',r[0][1:3]==[0,3] and r[1][3]==False and r[1][4]=='mg|kf' and r[2][5]=='cover')
+    g.evaluate("vtClear()");g.wait_for_timeout(500)
+    g.select_option('#vtauto','equal');g.set_input_files('#vtdir','vt/nom');g.wait_for_timeout(1500)
+    ok('no manifest: preview says no manifest',('nahi mila' in g.inner_text('#vtprev')))
+    g.click('#vtgo');g.wait_for_timeout(1500);r=g.evaluate("VT.items.map(i=>[i.t0,i.t1])");print(r);ok('auto distribute equal over 16s',r==[[0,5.333],[5.333,10.667],[10.667,16]] or all(abs(a[1]-a[0]-5.333)<.01 for a in r))
+    g.evaluate("vtClear()");g.wait_for_timeout(300);g.select_option('#vtauto','off');g.set_input_files('#vtdir','vt/nom');g.wait_for_timeout(1200);g.click('#vtgo');g.wait_for_timeout(1200)
+    ok('no manifest + off => staging only (no guessed timing)',g.evaluate("VT.items.every(i=>!i.placed)"))
+    print('errs',errs);b.close()

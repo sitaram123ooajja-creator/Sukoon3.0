@@ -1,0 +1,6 @@
+v25 vs uploaded v23 repo:
+MODIFIED: index.html (Smart Visual Timeline module + hooks in frame(), tabs, project save/load; v24 vocal/GSAP fixes), sw.js (cache gl-v25)
+ADDED: README.md, CHANGELOG.md, .gitignore, docs/*, examples/*, tests/*, tools/gl_local_vocal_tool.py, tools/README-local.txt
+REMOVED from package (not needed to run): old CHANGELOG/TEST-REPORT-v21..v24 txt files (history summarised in CHANGELOG.md), README.txt
+UNCHANGED: vendor/, stickers/, fonts, icons, manifest.webmanifest, mp4-muxer.js, .github/workflows/static.yml
+NOTE: the uploaded repo had stickers and vendor files flat in the root, but index.html/sw.js expect stickers/ and vendor/ folders -> re-upload with folders.

@@ -1,0 +1,18 @@
+GOOD LISTNER STUDIO v25 — GITHUB PAGES FIRST-TIME FIX
+
+IMPORTANT: The screenshot error (Get Pages site ... 404 Not Found) means GitHub Pages has not been enabled/configured for this repository, or the workflow is being run against a repository where Pages is not enabled. It is not an error caused by extracting the ZIP.
+
+DO THIS ONCE IN GITHUB:
+1. Open the exact GitHub repository where you uploaded this project.
+2. Click Settings.
+3. In the left sidebar, open Pages.
+4. Under Build and deployment, set Source to GitHub Actions.
+5. Return to the Actions tab and run "Deploy Good Listner Studio to GitHub Pages" (or push a commit to main/master).
+
+UPLOAD CORRECTLY:
+- Extract this ZIP.
+- In GitHub Desktop, add/select the inner GoodListnerStudio-v25 folder (the folder containing index.html).
+- Publish/push all files and folders. Do not upload the ZIP itself.
+- Keep index.html, .github, stickers, vendor, fonts and all other folders/files in the repository root.
+
+The workflow now supports main and master branches and uses the current v4 Pages artifact/deploy actions. The Pages setting above is still required; a workflow file cannot bypass repository-level Pages authorization.

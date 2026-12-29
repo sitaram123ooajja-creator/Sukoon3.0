@@ -1,0 +1,51 @@
+GOOD LISTNER STUDIO v26 - TEST REPORT (2026-12-29)
+==================================================
+IMPORTANT: this sandbox cannot reach api.groq.com or gateway.pixazo.ai (network allow-list) and I have no API keys.
+So EVERY API test below ran against MOCK servers that I wrote from the documented schemas. No real Groq or Pixazo call was made.
+Passing a mock test proves my code handles that documented behaviour. It does NOT prove real Whisper accuracy or real Pixazo output.
+
+A. EXECUTED - caption engine (Playwright + mock Groq, synthetic 75 s tone fixture with known word times)
+ PASS baseline: 4 chunk calls, 105/105 words, 0 missing, 0 duplicate, order ok, max timing error 0.05 s
+ PASS words dropped from Groq 'words' array (every 4th): 28 re-inserted from segment text, 105/105 present (26 flagged est)
+ PASS 429 x2 with retry-after: auto-recovered, 6 calls, 105/105 words, ~20 s
+ PASS hourly-quota 429 (retry-after 4000 s): stopped after 1 call, clear message, UI responsive, button re-enabled, existing captions untouched
+ PASS hang + Cancel: stopped in 6 ms, button re-enabled
+ PASS request timeout (1.5 s test value) x4 retries then clear error; no free-engine auto-download; website responsive
+ PASS resume: quota error after 2 chunks, partial words shown (56), second press sent only the 2 missing chunks (cached 2), final 105/105, no duplicates
+ PASS network disconnect + reconnect: waited, resumed, 105/105
+ PASS malformed JSON response: 1 call, clear error, no loop
+ PASS Auto Detect: first request without language, later requests pinned to 'hi'
+ PASS model unavailable (turbo decommissioned): fell back to large-v3, 105/105
+ PASS Fast + Standard: turbo, 3 calls (28 s chunks), 105/105
+ PASS full pipeline (micro-vocal ON, AI polish ON, Precise sync ON, deep ON): 105/105, 29 lines, no overlapping/zero-length caption lines, longest main-thread block 53 ms
+ PASS Smart Timeline present (6 items): same 4 Groq calls, 105/105
+ PASS SRT export produces a file (92 bytes for 4-word sample)
+B. EXECUTED - proxy (Node, Worker code run directly with mock Pixazo) - 27/27 PASS
+ single image (flux-3-1-image-fast) -> 3-scene batch (fast/flux/flare) -> each model hits its own verified route; flare body uses size 1008x1792 and no aspect_ratio
+ foreign origin 403, missing Origin 403, preflight ok, missing key -> clear setup error, invalid key -> provider_auth (key never echoed), unknown model, long prompt, oversized body (413), bad request id, per-IP rate limit
+ provider 402/429/500/400, job ERROR, malformed COMPLETED, image route refuses non-completed; PIXAZO_API_KEY value never appears in any response body or header
+C. EXECUTED - image engine in the browser (Playwright + real Worker code + mock Pixazo, CORS enforced between :8263 and :9302)
+ PASS planner: 26 scenes (dynamic), integer ms, no overlap, every scene starts at a real caption line start, segment IDs stored
+ PASS single test image (button): Draft model route used, 90x160 image loaded
+ PASS 3-scene batch: 3 images placed at the scene timestamps (0.1-22.52, 22.52-50.53, 50.53-74.05 s), emotion-based preset/transition (love->float+crossfade, sadness/heartbreak->emotional+fade), cover fit, thumbnails, canvas draws non-blank at scene time, cost counter 0.0945
+ PASS cancel while generating: stopped in 32 ms, scenes marked cancelled, buttons re-enabled
+ PASS errors 402 / job failure / malformed / 500: scene cards show error + Retry; Retry then succeeded; missing proxy key shows setup message; nothing looped
+ PASS locked scene skipped by Regenerate all (only 2 of 3 submitted); a manually moved timeline item kept its edited times after regeneration
+ PASS project save contains pix + vt, contains no key; project reload restores; old project without 'pix' opens
+ PASS network audit: page contacts only the site, the proxy and Groq - never gateway.pixazo.ai; localStorage holds no Pixazo secret (only the proxy URL)
+D. EXECUTED - regression on the v26 build
+ PASS Smart Timeline suite (tests/vt_ui_tests.py): 19/19 incl. deterministic seek/replay, toggles, drag/resize, IndexedDB restore
+ PASS vt_import_modes.py (4 PASS lines shown; run ended there in my log)
+ PASS stickers + GSAP determinism (a4.py audio): replay/seek identical, speed/time controls, bounce rows
+ PASS offline + Service Worker (s4.py): cache gl-v26, 164 sticker files cached, offline reload works
+ PASS MP4 export (MediaRecorder engine, comic intro + fire outro, 6 s audio): 1080x1920 h264 + opus, 17.4 s
+E. NOT TESTED (be aware)
+ - Real Groq transcription: real Hindi/Hinglish/English/poetry/music/video-with-voice audio, real missing-word rate, real timestamps, real Groq 429 behaviour. Your requested tests 1-9 (short/long Hindi, Hinglish, English, mixed, poetry, music, voice video, large video) could NOT be run with real speech here. Accuracy improvements are logic-level (reconcile/dedupe/flagging) and unproven on real audio.
+ - Whether 'previous words as context' improves or harms real Whisper output.
+ - Large video (hundreds of MB): decode path is unchanged (still decodeAudioData on the whole file) - memory use not improved. Not tested.
+ - Free browser engine (CDN blocked here).
+ - Real Pixazo: endpoints/schemas are from the official docs but never called. Image expiry/auth of media_url, real latency, real rate limits, content-safety rejections unknown.
+ - Cloudflare Workers runtime itself (I ran the Worker code in Node 22, which has the same Request/Response/fetch APIs). Deploy and run the 'Test' steps in README.
+ - Character consistency across scenes (description-only strategy; no reference images).
+ - 'Pro Clean' WebCodecs export, iOS/Safari, real GitHub Pages hosting (sub-path was tested for v25; v26 adds no new local files except docs/tests).
+ - Hinglish romanisation quality, and the AI scene director on real transcripts (mock returned scripted JSON).
